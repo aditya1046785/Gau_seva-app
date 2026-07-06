@@ -1,0 +1,88 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.agents
+.codex
+01_PRD.md
+02_Tech_Architecture (1).md
+03_DB_Schema.md
+04_API_Contract.md
+05_UI_Spec.md
+06_Backend_Tickets.md
+07_Frontend_Tickets.md
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Build outputs
+build/
+dist/
+out/
+coverage/
+.next/
+.nuxt/
+.svelte-kit/
+backend/dist/
+frontend/dist/
+backend/.tsbuildinfo
+frontend/.tsbuildinfo
+
+# Package manager caches
+.pnpm-store/
+.npm/
+.yarn/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# Prisma / local database files
+backend/prisma/*.db
+backend/prisma/*.db-*
+backend/prisma/*.sqlite
+backend/prisma/*.sqlite3
+backend/prisma/*.sqlite-journal
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+
+# Coverage / test artifacts
+.test-results/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Uploaded or generated files
+uploads/
+storage/
+backend/uploads/
+frontend/uploads/

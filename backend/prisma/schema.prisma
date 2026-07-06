@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Note: enums from the original schema are represented as strings here
+// to ensure compatibility with the SQLite local dev datasource.
+
+model Update {
+  id        String   @id @default(uuid())
+  title     String
+  imageUrl  String
+  body      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model NgoInfo {
+  id             String   @id @default(uuid())
+  aboutText      String
+  registeredName String
+  registrationNo String
+  certificate12A String
+  certificate80G String
+  fcraNo         String
+  documentUrlsJson String @default("[]")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model User {
+  id              String   @id @default(uuid())
+  name            String
+  email           String   @unique
+  phone           String   @unique
+  passwordHash    String?
+  role            String   @default("USER")
+  profileImageUrl String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  sponsorships  Sponsorship[]
+  donations     Donation[]
+  otpCodes      OtpCode[]
+  refreshTokens RefreshToken[]
+}
+
+model OtpCode {
+  id        String   @id @default(uuid())
+  userId    String?
+  phone     String
+  code      String
+  expiresAt DateTime
+  consumed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([phone])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Cow {
+  id              String   @id @default(uuid())
+  name            String
+  age             Int
+  gender          String
+  breed           String
+  weightKg        Int?
+  healthStatus    String
+  rescueDate      DateTime
+  rescueLocation  String
+  currentLocation String
+  description     String
+  status          String   @default("AVAILABLE")
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  photos           CowPhoto[]
+  sponsorshipPlans SponsorshipPlanPricing[]
+  sponsorships     Sponsorship[]
+}
+
+model CowPhoto {
+  id        String   @id @default(uuid())
+  cowId     String
+  url       String
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  cow Cow @relation(fields: [cowId], references: [id])
+
+  @@index([cowId])
+}
+
+model SponsorshipPlanPricing {
+  id           String   @id @default(uuid())
+  cowId        String
+  plan         String
+  priceInPaise Int
+  createdAt    DateTime @default(now())
+
+  cow Cow @relation(fields: [cowId], references: [id])
+
+  @@unique([cowId, plan])
+}
+
+model Sponsorship {
+  id         String    @id @default(uuid())
+  userId     String
+  cowId      String
+  plan       String
+  status     String    @default("ACTIVE")
+  startDate  DateTime  @default(now())
+  endDate    DateTime?
+  donationId String    @unique
+  createdAt  DateTime  @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  cow      Cow      @relation(fields: [cowId], references: [id])
+  donation Donation @relation(fields: [donationId], references: [id])
+
+  @@index([userId])
+  @@index([cowId])
+}
+
+model Donation {
+  id                String   @id @default(uuid())
+  userId            String
+  amountInPaise     Int
+  cause             String
+  isRecurring       Boolean  @default(false)
+  razorpayOrderId   String   @unique
+  razorpayPaymentId String?
+  razorpaySignature String?
+  paymentStatus     String   @default("PENDING")
+  createdAt         DateTime @default(now())
+
+  user        User         @relation(fields: [userId], references: [id])
+  sponsorship Sponsorship?
+  certificate Certificate?
+
+  @@index([userId])
+  @@index([cause])
+  @@index([paymentStatus])
+}
+
+model Certificate {
+  id                String   @id @default(uuid())
+  donationId        String   @unique
+  pdfUrl            String
+  certificateNumber String   @unique
+  createdAt         DateTime @default(now())
+
+  donation Donation @relation(fields: [donationId], references: [id])
+}
